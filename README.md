@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="https://canvassist.com"><strong>Live site</strong></a> ·
-  <a href="https://canvassist.com"><strong>Try the demo</strong></a> (no account needed)
+  <a href="https://canvassist.com"><strong>Project page</strong></a> ·
+  <a href="#running-locally"><strong>Run it locally</strong></a> (demo included, no account needed)
 </p>
 
 ![Weekly Planner with workload estimates](frontend/public/screenshots/planner-light.jpg)
@@ -38,6 +38,9 @@ working out what you need on the final.
   home dashboard, and hidden assignments.
 - **Demo mode.** Generated sample courses so anyone can try the app without a student account.
 
+> CanvAssist is no longer hosted. [canvassist.com](https://canvassist.com) is now a static project
+> page, and the app runs on your own machine in a few minutes: see [Running locally](#running-locally).
+
 | Home dashboard | Grade calculator |
 | --- | --- |
 | ![Home dashboard](frontend/public/screenshots/info-light.jpg) | ![Grade calculator](frontend/public/screenshots/grades-light.jpg) |
@@ -48,12 +51,7 @@ working out what you need on the final.
 flowchart LR
   B[Browser<br/>React 19 SPA] -- HTTPS + httpOnly session cookie --> A[FastAPI service]
   A -- per-user token --> C[Canvas LMS REST API]
-  A --> D[(PostgreSQL<br/>SQLite in dev)]
-  subgraph AWS
-    S3[S3 + CloudFront] -.serves.-> B
-    A
-    D
-  end
+  A --> D[(SQLite locally<br/>PostgreSQL when hosted)]
 ```
 
 - **Frontend** (`frontend/`): React 19 + Vite single-page app with no UI framework. The design
@@ -80,7 +78,7 @@ flowchart LR
 ```bash
 # Backend: http://localhost:8000
 cd backend
-python -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app:app --reload --port 8000   # no .env needed: SQLite, local key file, email logged
 ```
@@ -97,6 +95,13 @@ Canvas access token (Canvas → Account → Settings → *New Access Token*).
 
 In dev, the frontend talks to `http://localhost:8000` by default. Set `VITE_API_BASE_URL` to
 point it somewhere else.
+
+**Not at Northeastern?** The backend defaults to Northeastern's Canvas. Point it at your school's
+instance before starting it:
+
+```bash
+export CANVAS_BASE_URL=https://yourschool.instructure.com
+```
 
 ### Backend configuration
 
@@ -125,19 +130,22 @@ frontend/
   src/hooks/        useAuth, useCachedAsync, desktop notifications
   src/lib/          Client-side stores (to-dos, workload estimates, widget config)
   src/styles.css    Design tokens and component styles
+site/               Static project page served at canvassist.com (Netlify)
 docs/
-  deployment.md     How production is built and deployed
+  deployment.md     Project page hosting and how to self-host the app
 ```
 
 ## Deployment
 
-The frontend builds with GitHub Actions and is deployed to S3 behind CloudFront. The backend runs
-on AWS with PostgreSQL. See [docs/deployment.md](docs/deployment.md).
+CanvAssist used to run on AWS (S3 + CloudFront for the app, App Runner and PostgreSQL for the
+API). That setup has been retired. [canvassist.com](https://canvassist.com) is now a static page
+served by Netlify from [`site/`](site). To put the full app online yourself, see
+[docs/deployment.md](docs/deployment.md).
 
 ## Status
 
-CanvAssist is an independent student project in beta. Accounts are currently limited to
-Northeastern University's Canvas instance. It is not affiliated with Instructure or Canvas.
+CanvAssist began as a student project and is no longer hosted. Issues and
+pull requests are welcome. It is not affiliated with Instructure or Canvas.
 
 ## License
 

@@ -1,47 +1,65 @@
 # Deployment
 
-Production runs on AWS:
+CanvAssist is no longer hosted. [canvassist.com](https://canvassist.com) is a static project page
+served by Netlify from [`site/`](../site), and the app itself is meant to be run locally (see
+[Running locally](../README.md#running-locally)). This page covers the project page and how to
+self-host the full app if you want it online.
 
-| Piece | Hosting | How it ships |
-| --- | --- | --- |
-| Frontend (`frontend/`) | S3 bucket behind CloudFront at `canvassist.com` | GitHub Actions: [`deploy-frontend.yml`](../.github/workflows/deploy-frontend.yml) |
-| Backend (`backend/`) | AWS App Runner at `api.canvassist.com` | App Runner source build from [`backend/apprunner.yaml`](../backend/apprunner.yaml) |
-| Database | PostgreSQL | Connection string in Secrets Manager |
-| Email | Amazon SES over SMTP | Credentials in Secrets Manager |
+## Project page
 
-## Frontend
+[`netlify.toml`](../netlify.toml) publishes `site/` as-is. There is no build step. Every push to
+`main` redeploys it. Unknown paths, including old app routes, return the project page with a 404
+status.
 
-On every push to `main` or `deployed` that touches `frontend/`, the workflow does the following:
+`site/` is plain HTML and CSS. Its screenshots, icons and fonts are copies, so if you re-shoot
+`frontend/public/screenshots/`, copy them over too. To preview it, serve the folder with any
+static server, for example `python3 -m http.server -d site 8080`.
 
-1. Installs dependencies and runs `npm run lint`, so a lint failure blocks the deploy.
-2. Builds with `VITE_API_BASE_URL` taken from the repository secret.
-3. Syncs `dist/` to S3. Hashed assets are cached as immutable, and `index.html` is served `no-cache`.
-4. Invalidates the CloudFront distribution.
+## Self-hosting the app
 
-Required repository secrets: `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_REGION`,
-`S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`, `VITE_API_BASE_URL`.
+The frontend is a static Vite build and the backend is a standard ASGI app, so any host works.
 
-## Backend
+### Frontend
 
-`backend/apprunner.yaml` defines the App Runner build and run steps: Python 3.11, with gunicorn
-running Uvicorn workers on port 8080. It also sets the non-secret environment variables.
-`DATABASE_URL`, `TOKEN_ENCRYPTION_KEY` and the SMTP credentials are injected from AWS Secrets
-Manager.
+```bash
+cd frontend
+npm ci
+VITE_API_BASE_URL=https://api.example.com npm run build   # output in dist/
+```
 
-On startup the app verifies database connectivity and creates any missing tables. In a cloud
-runtime it refuses to start if the database is unreachable.
+Serve `dist/` from any static host. All routing is hash-based, so no rewrite rules are needed.
+Hashed files under `dist/assets/` can be cached forever; serve `index.html` with `no-cache`.
 
-Production settings to keep in mind:
+### Backend
 
+Run `app:app` with any ASGI server. [`backend/Procfile`](../backend/Procfile) uses Uvicorn. For
+production, gunicorn with Uvicorn workers is included in `requirements.txt`:
+
+```bash
+gunicorn -k uvicorn.workers.UvicornWorker -w 1 -b 0.0.0.0:8080 app:app
+```
+
+Use one worker: the Canvas response cache and background sync live in process memory.
+
+On startup the app verifies database connectivity and creates any missing tables. When
+`AWS_REGION` or `AWS_EXECUTION_ENV` is set, it treats itself as a cloud runtime and refuses to
+start without a reachable database and a `TOKEN_ENCRYPTION_KEY`.
+
+Settings to get right in production (the full list is in the [README](../README.md#backend-configuration)
+and [`backend/.env.example`](../backend/.env.example)):
+
+- `DATABASE_URL` should point at PostgreSQL.
 - `TOKEN_ENCRYPTION_KEY` must stay the same across deploys. Changing it makes every stored
   Canvas token unreadable, and users have to re-enter their tokens.
-- `SECURE_COOKIES=true` and `ALLOWED_ORIGINS` must list the frontend origin. The session cookie
-  uses `SameSite=None` because the frontend and the API are on different subdomains.
-- Demo sessions are stateless signed tokens, so they survive restarts and scale across instances.
+- `SECURE_COOKIES=true`, and `ALLOWED_ORIGINS` must list the frontend origin. The session cookie
+  uses `SameSite=None` so the frontend and the API can be on different subdomains.
+- `FRONTEND_BASE_URL` is used in password-reset links. Set the `SMTP_*` variables to send them
+  by email; otherwise they are only logged.
 - `ADMIN_EMAILS` (comma-separated) lists the accounts that see Settings → Usage. Their own
   activity is excluded from the counts.
 - `TRUSTED_PROXY_HOPS` (default 1) is how many proxies in front of the app append to
   `X-Forwarded-For`. IP-based rate limits key on that entry from the right.
+- Demo sessions are stateless signed tokens, so they survive restarts and scale across instances.
 
 ### Canvas OAuth
 
@@ -51,9 +69,9 @@ these are set:
 
 | Variable | Value |
 |---|---|
-| `CANVAS_OAUTH_CLIENT_ID` | the developer key's client ID (env var) |
-| `CANVAS_OAUTH_CLIENT_SECRET` | the key's secret (Secrets Manager, like `DATABASE_URL`) |
-| `CANVAS_OAUTH_REDIRECT_URI` | `https://api.canvassist.com/api/auth/canvas/callback` (must match the key exactly) |
+| `CANVAS_OAUTH_CLIENT_ID` | the developer key's client ID |
+| `CANVAS_OAUTH_CLIENT_SECRET` | the key's secret (keep it in your host's secret store) |
+| `CANVAS_OAUTH_REDIRECT_URI` | `https://<your API host>/api/auth/canvas/callback` (must match the key exactly) |
 | `CANVAS_OAUTH_SCOPES` | optional; space-separated `url:GET\|/api/v1/...` scopes if the key enforces scopes |
 
 When those are present, the token page shows **Connect Canvas** instead of the paste-a-token form,
@@ -69,7 +87,9 @@ The app only reads from Canvas. It calls these GET endpoints:
 - `/api/v1/courses/:id/discussion_topics`, `/api/v1/courses/:id/discussion_topics/:id/view`
 - `/api/v1/announcements`, `/api/v1/planner/items`
 
-### Running elsewhere
+## History
 
-`backend/Procfile` runs the same `app:app` ASGI application with Uvicorn, for hosts that use
-Procfiles. Any ASGI server works.
+While it was hosted, CanvAssist ran on AWS: the frontend in S3 behind CloudFront (deployed by a
+GitHub Actions workflow), the API on App Runner at `api.canvassist.com`, PostgreSQL for data,
+Secrets Manager for credentials, and SES for password-reset email. That setup was retired in
+December 2026; its configuration remains in the git history.

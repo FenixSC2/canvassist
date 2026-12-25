@@ -6,7 +6,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/FenixSC2/BetterCanvas.git",
+    "url": "https://github.com/FenixSC2/canvassist.git",
     "directory": "frontend"
   },
   "type": "module",

@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CanvAssist — A calmer dashboard for Canvas</title>
+    <meta
+      name="description"
+      content="CanvAssist is an open-source dashboard for Canvas LMS: a weekly planner with workload estimates, what-if grade calculations, and every deadline in one place. Run it locally from GitHub."
+    />
+    <link rel="canonical" href="https://canvassist.com/" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f5f6fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#07091a" media="(prefers-color-scheme: dark)" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CanvAssist" />
+    <meta property="og:title" content="CanvAssist — A calmer dashboard for Canvas" />
+    <meta
+      property="og:description"
+      content="Weekly planning, workload estimates, and grade what-ifs on top of Canvas. Open source: run it locally from GitHub."
+    />
+    <meta property="og:url" content="https://canvassist.com/" />
+    <meta property="og:image" content="https://canvassist.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-tight.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="github" viewBox="0 0 16 16">
+        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
+      </symbol>
+    </svg>
+
+    <header class="nav">
+      <a class="brand" href="/" aria-label="CanvAssist home">
+        <img class="brandLogomark" src="/favicon.svg" width="40" height="40" alt="" />
+        <span class="brandTitle">CanvAssist</span>
+      </a>
+      <nav class="navLinks" aria-label="Primary">
+        <a href="#features" class="hideSmall">Features</a>
+        <a href="#run" class="hideSmall">Run it locally</a>
+        <a class="button buttonSecondary buttonSmall" href="https://github.com/FenixSC2/canvassist">
+          <svg aria-hidden="true"><use href="#github" /></svg>
+          GitHub
+        </a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Open source · MIT licensed</p>
+        <h1 class="title">Canvas, <span class="titleAccent">but calmer.</span></h1>
+        <p class="lede">
+          CanvAssist turns Canvas into one focused dashboard: a weekly planner that knows how long
+          your work takes, grade calculators that answer "what do I need on the final?", and every
+          deadline across every course in one place.
+        </p>
+        <div class="ctas">
+          <a class="button ctaPrimary" href="https://github.com/FenixSC2/canvassist">
+            <svg aria-hidden="true"><use href="#github" /></svg>
+            View on GitHub
+          </a>
+          <a class="button buttonSecondary ctaPrimary" href="#run">Run it locally</a>
+        </div>
+        <p class="note">
+          The hosted version has been retired. The full app, including its no-account demo with
+          sample courses, runs on your own machine in a few minutes.
+        </p>
+
+        <figure class="shot shotHero">
+          <picture>
+            <source srcset="/screenshots/planner-dark.jpg" media="(prefers-color-scheme: dark)" />
+            <img
+              src="/screenshots/planner-light.jpg"
+              alt="Weekly Planner showing assignments with workload estimates across a week"
+              width="1600"
+              height="1000"
+              fetchpriority="high"
+            />
+          </picture>
+        </figure>
+      </section>
+
+      <section id="features" class="section">
+        <h2 class="h2 centered">Everything Canvas spreads across a dozen pages</h2>
+        <div class="features">
+          <article class="feature">
+            <svg class="featureIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h6M17 14v6m-3-3h6" /></svg>
+            <h3>Weekly planner with workload</h3>
+            <p>Estimate hours per assignment, split big tasks across days, and see at a glance when a day is over capacity.</p>
+          </article>
+          <article class="feature">
+            <svg class="featureIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19V9m7 10V5m7 14v-7" /></svg>
+            <h3>Grade what-ifs</h3>
+            <p>Predict scores on upcoming work, override weights, and find the minimum you need on the final to hit your target.</p>
+          </article>
+          <article class="feature">
+            <svg class="featureIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01" /></svg>
+            <h3>Every deadline in one list</h3>
+            <p>Upcoming, missing, and undated assignments across all courses, cross-checked against Canvas so nothing slips.</p>
+          </article>
+          <article class="feature">
+            <svg class="featureIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6" /></svg>
+            <h3>Personal to-dos</h3>
+            <p>Add your own tasks with recurring schedules; anything with a due date shows up in the planner next to coursework.</p>
+          </article>
+          <article class="feature">
+            <svg class="featureIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H8l-4 4V5Z" /></svg>
+            <h3>Announcements &amp; discussions</h3>
+            <p>Unread announcements and threaded discussions from every course, without clicking through each one.</p>
+          </article>
+          <article class="feature">
+            <svg class="featureIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.8 1.5-1.5 0-1.2-1-1.5-1-2.5s.8-1.5 2-1.5H17a4 4 0 0 0 4-4c0-4.4-4-8.5-9-8.5ZM7.5 11h.01M10 7h.01M15 7h.01" /></svg>
+            <h3>Make it yours</h3>
+            <p>Light, dark, and custom themes, compact density, font choices, and a customizable home dashboard.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section split">
+        <div class="splitText">
+          <h2 class="h2">Know where you stand</h2>
+          <p>
+            The home dashboard pulls what matters to the top: what's due today, what's missing, and
+            how each course is going, with grades you can hide with one toggle.
+          </p>
+        </div>
+        <figure class="shot">
+          <picture>
+            <source srcset="/screenshots/info-dark.jpg" media="(prefers-color-scheme: dark)" />
+            <img
+              src="/screenshots/info-light.jpg"
+              alt="Home dashboard with today's items, GPA, and course grades"
+              width="1600"
+              height="1000"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+        </figure>
+      </section>
+
+      <section class="section split splitReverse">
+        <div class="splitText">
+          <h2 class="h2">Plan for the grade you want</h2>
+          <p>
+            Pick a target letter and CanvAssist works backward from your real Canvas scores,
+            assignment weights, and predictions to show what you need on the work that's left.
+          </p>
+        </div>
+        <figure class="shot">
+          <picture>
+            <source srcset="/screenshots/grades-dark.jpg" media="(prefers-color-scheme: dark)" />
+            <img
+              src="/screenshots/grades-light.jpg"
+              alt="Final grade calculator with target grade and projected score"
+              width="1600"
+              height="1000"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+        </figure>
+      </section>
+
+      <section class="section centered">
+        <h2 class="h2">Under the hood</h2>
+        <p class="sectionLede">
+          A full-stack project: a React single-page app talking to a FastAPI service that proxies,
+          caches, and enriches the Canvas LMS API.
+        </p>
+        <ul class="stack" aria-label="Technology stack">
+          <li>React 19</li>
+          <li>Vite</li>
+          <li>FastAPI</li>
+          <li>SQLAlchemy</li>
+          <li>PostgreSQL</li>
+          <li>SQLite</li>
+        </ul>
+        <ul class="engList">
+          <li>Canvas API tokens are encrypted at rest (Fernet) and never sent back to the browser.</li>
+          <li>Session auth via httpOnly cookies, bcrypt password hashing, and rate-limited auth endpoints.</li>
+          <li>Server-side caching and parallel Canvas requests keep dashboards fast on large course loads.</li>
+          <li>Demo mode runs on stateless signed sessions and generated data, isolated from real accounts.</li>
+          <li>Ran in production on AWS: App Runner for the API, S3 and CloudFront for the app, and PostgreSQL.</li>
+          <li>Optional Canvas OAuth flow for schools that issue a developer key, alongside personal access tokens.</li>
+        </ul>
+      </section>
+
+      <section id="run" class="section run">
+        <h2 class="h2 centered">Run it locally</h2>
+        <p class="sectionLede centered">
+          You need Python 3.11+ and Node 20+. No configuration is required: the backend uses SQLite
+          and generates its own encryption key on first run.
+        </p>
+
+        <ol class="steps">
+          <li class="step">
+            <h3>Get the code</h3>
+            <div class="code">
+              <pre><code>git clone https://github.com/FenixSC2/canvassist.git
+cd canvassist</code></pre>
+              <button type="button" class="copy">Copy</button>
+            </div>
+          </li>
+
+          <li class="step">
+            <h3>Start the backend</h3>
+            <p>Runs the API on <code>http://localhost:8000</code>.</p>
+            <div class="code">
+              <pre><code>cd backend
+python3 -m venv .venv &amp;&amp; source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app:app --reload --port 8000</code></pre>
+              <button type="button" class="copy">Copy</button>
+            </div>
+          </li>
+
+          <li class="step">
+            <h3>Start the frontend</h3>
+            <p>In a second terminal, from the repository root.</p>
+            <div class="code">
+              <pre><code>cd frontend
+npm install
+npm run dev</code></pre>
+              <button type="button" class="copy">Copy</button>
+            </div>
+          </li>
+
+          <li class="step">
+            <h3>Open it</h3>
+            <p>
+              Go to <code>http://localhost:5173</code> and click <strong>Try the live demo</strong>
+              to explore with sample courses. To use your own courses, create a local account and
+              paste a Canvas access token (Canvas → Account → Settings → New Access Token).
+            </p>
+            <p>
+              Not at Northeastern? Point the backend at your school's Canvas before starting it:
+            </p>
+            <div class="code">
+              <pre><code>export CANVAS_BASE_URL=https://yourschool.instructure.com</code></pre>
+              <button type="button" class="copy">Copy</button>
+            </div>
+          </li>
+        </ol>
+
+        <p class="runFooter">
+          Configuration options, architecture notes, and self-hosting details are in the
+          <a href="https://github.com/FenixSC2/canvassist#readme">README</a>. Found a bug?
+          <a href="https://github.com/FenixSC2/canvassist/issues">Open an issue</a>.
+        </p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>
+        CanvAssist is an independent open-source project and is not affiliated with Instructure or Canvas.
+      </span>
+      <span>
+        <a href="https://github.com/FenixSC2/canvassist">Source on GitHub</a> ·
+        <a href="https://github.com/FenixSC2/canvassist/blob/main/LICENSE">MIT License</a>
+      </span>
+    </footer>
+
+    <script>
+      document.querySelectorAll(".copy").forEach((button) => {
+        button.addEventListener("click", async () => {
+          const code = button.parentElement.querySelector("code");
+          try {
+            await navigator.clipboard.writeText(code.innerText);
+            button.textContent = "Copied";
+          } catch {
+            // Clipboard access refused: select the text so it can be copied by hand.
+            const range = document.createRange();
+            range.selectNodeContents(code);
+            getSelection().removeAllRanges();
+            getSelection().addRange(range);
+            button.textContent = "Selected";
+          }
+          setTimeout(() => { button.textContent = "Copy"; }, 1600);
+        });
+      });
+    </script>
+  </body>
+</html>
