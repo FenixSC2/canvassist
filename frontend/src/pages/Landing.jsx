@@ -36,13 +36,15 @@ const FEATURES = [
   },
 ];
 
-const STACK = ["React 19", "Vite", "FastAPI", "SQLAlchemy", "PostgreSQL", "AWS S3 + CloudFront", "AWS App Runner", "GitHub Actions"];
+const STACK = ["React 19", "Vite", "FastAPI", "SQLAlchemy", "PostgreSQL", "AWS App Runner", "Amazon RDS", "AWS S3 + CloudFront", "GitHub Actions"];
 
 const ENGINEERING = [
   "Canvas API tokens are encrypted at rest (Fernet) and never sent back to the browser.",
   "Session auth via httpOnly cookies, bcrypt password hashing, and rate-limited auth endpoints.",
   "Server-side caching and parallel Canvas requests keep dashboards fast on large course loads.",
   "Demo mode runs on stateless signed sessions and generated data, isolated from real accounts.",
+  "Hosted on AWS from March to December 2026: App Runner for the API, RDS PostgreSQL, S3 + CloudFront for this app, and Secrets Manager for credentials.",
+  "Automated deploys: on every push GitHub Actions linted, built, synced to S3 and invalidated CloudFront, while App Runner built the API from source.",
 ];
 
 function Screenshot({ name, alt, eager = false }) {
@@ -180,11 +182,11 @@ export function Landing({ onTryDemo }) {
       <footer className="landingFooter muted">
         <span>
           CanvAssist is an independent student project and is not affiliated with Instructure or Canvas.
-          Accounts are currently limited to Northeastern University students.
+          It was hosted at canvassist.com through 2026 and is now open source to run on your own machine.
         </span>
         <span>
           <a href="#privacy">Privacy</a> · <a href="#terms">Terms</a> ·{" "}
-          <a href="mailto:support@canvassist.com">support@canvassist.com</a>
+          <a href="https://github.com/FenixSC2/canvassist">GitHub</a>
         </span>
       </footer>
     </div>

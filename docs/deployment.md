@@ -42,8 +42,9 @@ gunicorn -k uvicorn.workers.UvicornWorker -w 1 -b 0.0.0.0:8080 app:app
 Use one worker: the Canvas response cache and background sync live in process memory.
 
 On startup the app verifies database connectivity and creates any missing tables. When
-`AWS_REGION` or `AWS_EXECUTION_ENV` is set, it treats itself as a cloud runtime and refuses to
-start without a reachable database and a `TOKEN_ENCRYPTION_KEY`.
+`AWS_REGION` or `AWS_EXECUTION_ENV` is set, it treats itself as a cloud runtime: it refuses to
+start unless the database is reachable and every production setting is present and valid
+(including `TOKEN_ENCRYPTION_KEY`, `ALLOWED_ORIGINS`, `SECURE_COOKIES` and the `SMTP_*` variables).
 
 Settings to get right in production (the full list is in the [README](../README.md#backend-configuration)
 and [`backend/.env.example`](../backend/.env.example)):
@@ -87,9 +88,56 @@ The app only reads from Canvas. It calls these GET endpoints:
 - `/api/v1/courses/:id/discussion_topics`, `/api/v1/courses/:id/discussion_topics/:id/view`
 - `/api/v1/announcements`, `/api/v1/planner/items`
 
-## History
+## How it ran on AWS (2026)
 
-While it was hosted, CanvAssist ran on AWS: the frontend in S3 behind CloudFront (deployed by a
-GitHub Actions workflow), the API on App Runner at `api.canvassist.com`, PostgreSQL for data,
-Secrets Manager for credentials, and SES for password-reset email. That setup was retired in
-December 2026; its configuration remains in the git history.
+From March to December 2026 CanvAssist ran in production on AWS, in `us-east-1`. I retired it in
+December 2026 after graduating: I was no longer a student, and the bill (about $35–40 a month,
+mostly the database and App Runner) wasn't worth it for a portfolio project. The configuration
+described here was removed from the tree but is in the git history (`backend/apprunner.yaml`,
+`.github/workflows/deploy-frontend.yml`).
+
+| Piece | AWS service | Notes |
+| --- | --- | --- |
+| Frontend | S3 + CloudFront | `canvassist.com` and `www`, TLS from ACM (issued in `us-east-1`, as CloudFront requires) |
+| API | App Runner | `api.canvassist.com` custom domain, managed Python 3.11 runtime, source build from GitHub |
+| Database | RDS for PostgreSQL | psycopg 3 driver; tables created on startup |
+| Secrets | Secrets Manager | `DATABASE_URL`, `TOKEN_ENCRYPTION_KEY`, SMTP credentials, `ADMIN_EMAILS`, injected by ARN |
+| Email | SES (SMTP) | Domain identity with DKIM records, used for password-reset links |
+| DNS | Route 53 | Hosted zone for all of the above, plus MX records for email forwarding |
+
+### Frontend pipeline
+
+A GitHub Actions workflow ran on every push to `main` or `deployed` that touched `frontend/`:
+
+1. `npm ci`, then `npm run lint`, so a lint failure blocked the deploy.
+2. `npm run build`, with `VITE_API_BASE_URL` from a repository secret.
+3. `aws s3 sync --delete` of `dist/`. Hashed assets were uploaded with
+   `Cache-Control: public, max-age=31536000, immutable`, and `index.html` with `no-cache`, so
+   browsers always picked up a new deploy without refetching unchanged bundles.
+4. A CloudFront invalidation of `/*`.
+
+### API service
+
+App Runner built the backend straight from the repository using `apprunner.yaml`: it installed
+`requirements.txt` and started gunicorn with one Uvicorn worker on port 8080. One worker was a
+deliberate choice, because the Canvas response cache and background sync live in process memory.
+
+Non-secret settings (CORS origins, cookie flags, cache timings, the SES SMTP host) lived in
+`apprunner.yaml`. Secrets were referenced by Secrets Manager ARN, including single keys pulled out
+of a JSON secret for the SMTP username and password, so no credential was ever committed.
+
+Running behind App Runner shaped a few parts of the code:
+
+- **Fail-fast startup.** When `AWS_REGION` or `AWS_EXECUTION_ENV` is set, the app validates its
+  whole configuration (database URL, encryption key, CORS, cookie and SMTP settings) and checks the
+  database connection before serving, so a misconfigured deploy fails its health check instead of
+  serving errors or silently generating a new encryption key.
+- **Cross-subdomain auth.** The app and API were on different subdomains, so the session cookie
+  is `Secure` and `SameSite=None`, and CORS is limited to the frontend origins.
+- **Client IPs behind the proxy.** Rate limits key on the `X-Forwarded-For` entry that App
+  Runner's proxy appended, counted from the right (`TRUSTED_PROXY_HOPS`), so clients can't spoof
+  their way around them.
+- **Stateless demo sessions.** Demo sessions are HMAC-signed tokens rather than server state, so
+  they survived restarts and redeploys.
+- **Runtime gaps.** The managed runtime had no system time zone database, so `tzdata` is pinned in
+  `requirements.txt` for `zoneinfo`.

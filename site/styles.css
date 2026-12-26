@@ -102,6 +102,7 @@
   }
 
   .eyebrow,
+  .serviceTag,
   .featureIcon {
     color: var(--accent-400);
     stroke: var(--accent-400);
@@ -536,6 +537,57 @@ main {
   transform: rotate(45deg);
   background: var(--accent);
 }
+
+/* ===== How it ran on AWS ===== */
+.services { text-align: left; }
+
+.services .feature h3 { margin-top: 12px; }
+
+.serviceTag {
+  display: inline-block;
+  margin: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+}
+
+.services .feature p.serviceTag { margin: 0; }
+
+.pipeline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 10px 8px;
+  margin: 32px 0 0;
+}
+
+.pipeline li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.pipeline span {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface-glass-strong);
+  border: 1px solid var(--border2);
+}
+
+.pipeline li:not(:last-child)::after {
+  content: "→";
+  color: var(--muted);
+  font-weight: 400;
+}
+
+#aws .note a { color: inherit; font-weight: 600; }
 
 /* ===== Run it locally ===== */
 .run {

@@ -38,8 +38,10 @@ working out what you need on the final.
   home dashboard, and hidden assignments.
 - **Demo mode.** Generated sample courses so anyone can try the app without a student account.
 
-> CanvAssist is no longer hosted. [canvassist.com](https://canvassist.com) is now a static project
-> page, and the app runs on your own machine in a few minutes: see [Running locally](#running-locally).
+> CanvAssist ran in production on AWS through 2026 ([how it was deployed](#on-aws-marchdecember-2026)).
+> Now that I've graduated it is no longer hosted: [canvassist.com](https://canvassist.com) is a
+> static project page, and the app runs on your own machine in a few minutes (see
+> [Running locally](#running-locally)).
 
 | Home dashboard | Grade calculator |
 | --- | --- |
@@ -137,15 +139,48 @@ docs/
 
 ## Deployment
 
-CanvAssist used to run on AWS (S3 + CloudFront for the app, App Runner and PostgreSQL for the
-API). That setup has been retired. [canvassist.com](https://canvassist.com) is now a static page
-served by Netlify from [`site/`](site). To put the full app online yourself, see
-[docs/deployment.md](docs/deployment.md).
+### On AWS (March–December 2026)
+
+From March to December 2026 CanvAssist ran in production on AWS at canvassist.com, with automated
+deploys from this repository:
+
+```mermaid
+flowchart LR
+  U[Browser] --> R53[Route 53 DNS]
+  U -- canvassist.com --> CF[CloudFront + ACM TLS] --> S3[(S3: built React app)]
+  U -- api.canvassist.com --> AR[App Runner: FastAPI on gunicorn/Uvicorn]
+  AR --> RDS[(RDS PostgreSQL)]
+  AR -. secrets at startup .-> SM[Secrets Manager]
+  AR --> SES[SES: password-reset email]
+  AR --> CV[Canvas LMS API]
+  GH[GitHub Actions] -- lint, build, sync, invalidate --> S3
+  GHR[GitHub repo] -- source build --> AR
+```
+
+- **Frontend:** a GitHub Actions workflow linted and built the app on every push, synced it to S3
+  (hashed assets cached as immutable, `index.html` never cached) and invalidated CloudFront.
+- **API:** App Runner built the backend from source with an `apprunner.yaml` and ran it on
+  gunicorn with a Uvicorn worker behind a custom domain.
+- **Data and secrets:** PostgreSQL on Amazon RDS. The database URL, Fernet key, SMTP credentials
+  and admin list were injected from Secrets Manager by ARN, never stored in the repo.
+- **Email, DNS and TLS:** SES over SMTP with a DKIM-verified domain, a Route 53 hosted zone, and
+  TLS certificates for CloudFront (ACM) and the App Runner custom domain.
+
+I took it offline after graduating, since I was no longer a student and the hosting cost no longer
+made sense. The full write-up is in [docs/deployment.md](docs/deployment.md#how-it-ran-on-aws-2026),
+and the exact configuration is in the git history.
+
+### Now
+
+[canvassist.com](https://canvassist.com) is a static project page served by Netlify from
+[`site/`](site), and the app runs locally (see [Running locally](#running-locally)). To put the
+full app online yourself, see [docs/deployment.md](docs/deployment.md).
 
 ## Status
 
-CanvAssist began as a student project and is no longer hosted. Issues and
-pull requests are welcome. It is not affiliated with Instructure or Canvas.
+CanvAssist began as a student project. It is no longer hosted, but the code is complete and runs
+locally, demo included. Issues and pull requests are welcome. It is not affiliated with Instructure
+or Canvas.
 
 ## License
 
